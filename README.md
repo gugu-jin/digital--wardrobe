@@ -76,3 +76,7 @@ python -m http.server 4173
 5. 点击 Deploy
 
 之后每次推送到 `main` 都会自动生成新的生产部署。
+
+## Self-hosted try-on
+
+The project can run FASHN VTON 1.5 on a separate NVIDIA GPU service. See [SELF_HOSTING.md](SELF_HOSTING.md) and [selfhost/README.md](selfhost/README.md) for the deployment path.

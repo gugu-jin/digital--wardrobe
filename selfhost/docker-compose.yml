@@ -1,0 +1,21 @@
+services:
+  tryon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      WEIGHTS_DIR: /app/weights
+      OUTPUT_DIR: /app/outputs
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      TRYON_LOCAL_TOKEN: ${TRYON_LOCAL_TOKEN:-change-this-token}
+      DEFAULT_CATEGORY: ${DEFAULT_CATEGORY:-tops}
+      GARMENT_PHOTO_TYPE: ${GARMENT_PHOTO_TYPE:-flat-lay}
+      HF_HOME: /app/.cache/huggingface
+    volumes:
+      - ./weights:/app/weights
+      - ./outputs:/app/outputs
+      - ./huggingface-cache:/app/.cache/huggingface
+    gpus: all
+    restart: unless-stopped
