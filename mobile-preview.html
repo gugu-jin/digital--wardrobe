@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardrobe Lab Mobile Preview</title>
+<style>
+:root{font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#3b3021;background:#efe2b6}
+*{box-sizing:border-box}
+body{display:grid;min-height:100vh;place-items:center;margin:0;padding:24px;background:radial-gradient(circle at 50% 0,#fff8dc,#e7d49e)}
+.preview-label{position:fixed;top:18px;left:22px;color:#766141;font-size:12px;letter-spacing:.08em}
+.phone{width:390px;height:min(844px,calc(100vh - 48px));overflow:hidden;background:#fff8dc;border:8px solid #3b3021;border-radius:42px;box-shadow:0 25px 70px #5f4b2a55}
+.phone iframe{display:block;width:100%;height:100%;border:0;background:#fff8dc}
+@media(max-width:500px){body{padding:0}.preview-label{display:none}.phone{width:100vw;height:100vh;border:0;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="preview-label">WARDROBE LAB · MOBILE PREVIEW</div>
+<div class="phone"><iframe src="./index.html" title="Wardrobe Lab mobile app preview"></iframe></div>
+</body>
+</html>
