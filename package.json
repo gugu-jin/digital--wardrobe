@@ -1,0 +1,9 @@
+{
+  "name": "digital-wardrobe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "自己做自己的模特 · 电子衣橱 MVP",
+  "scripts": {
+    "check": "node --check app.js"
+  }
+}
