@@ -80,3 +80,7 @@ python -m http.server 4173
 ## Self-hosted try-on
 
 The project can run FASHN VTON 1.5 on a separate NVIDIA GPU service. See [SELF_HOSTING.md](SELF_HOSTING.md) and [selfhost/README.md](selfhost/README.md) for the deployment path.
+
+## Native mobile app
+
+The native prototype lives in [mobile](mobile). Its six-screen design source of truth is [docs/mobile-design-spec.md](docs/mobile-design-spec.md). The current project uses Expo and React Native.
