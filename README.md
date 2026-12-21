@@ -32,9 +32,9 @@
 
 项目没有第三方依赖。可以直接双击 index.html，也可以使用任意静态文件服务器运行。
 
-\`\`\`bash
+```bash
 python -m http.server 4173
-\`\`\`
+```
 
 然后打开 http://localhost:4173。
 

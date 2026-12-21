@@ -35,7 +35,7 @@ async function runLocalProvider(body) {
   const data = await parseJson(response);
   const output = Array.isArray(data.output) ? data.output[0] : data.output;
   if (!response.ok || !output) {
-    const error = new Error(data.message || data.error || '本地试穿服务不可用');
+    const error = new Error(data.message || data.error || data.detail || '本地试穿服务不可用');
     error.statusCode = response.status || 502;
     throw error;
   }
@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
   const modelImage = body.modelImage;
   const garmentImage = body.garmentImage;
 
-  if (!modelImage || !garmentImage) {
+  if (typeof modelImage !== 'string' || typeof garmentImage !== 'string' || !modelImage || !garmentImage) {
     return res.status(400).json({
       error: 'MISSING_IMAGES',
       message: '请同时上传人物照片和衣物图片'

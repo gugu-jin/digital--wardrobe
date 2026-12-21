@@ -14,7 +14,11 @@ RUN python3.10 -m pip install --index-url https://download.pytorch.org/whl/cu124
     torch==2.5.1 torchvision==0.20.1
 
 WORKDIR /opt/fashn-vton-1.5
-RUN git clone --depth 1 https://github.com/fashn-AI/fashn-vton-1.5.git . \
+ARG FASHN_VTON_COMMIT=194a30deb69ebf9acc445a13a8695a0d85aa16ea
+RUN git init . \
+    && git remote add origin https://github.com/fashn-AI/fashn-vton-1.5.git \
+    && git fetch --depth 1 origin ${FASHN_VTON_COMMIT} \
+    && git checkout FETCH_HEAD \
     && python3.10 -m pip install -e .
 
 WORKDIR /app

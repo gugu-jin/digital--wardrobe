@@ -1,24 +1,26 @@
 """Self-hosted FASHN VTON 1.5 inference service.
 
-The service accepts browser-friendly data URLs and returns a public URL for the
-generated image. Run it on a GPU machine and keep it behind HTTPS and a token.
+The service accepts browser-friendly data URLs and returns a short-lived signed
+URL for the generated image. Run it on a GPU machine and keep it behind HTTPS.
 """
 from __future__ import annotations
 
 import asyncio
 import base64
 import binascii
+import hashlib
+import hmac
 import io
 import os
 import secrets
 import threading
+import time
 import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -27,12 +29,13 @@ WEIGHTS_DIR = Path(os.getenv("WEIGHTS_DIR", "/app/weights"))
 OUTPUT_DIR = Path(os.getenv("OUTPUT_DIR", "/app/outputs"))
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 LOCAL_TOKEN = os.getenv("TRYON_LOCAL_TOKEN", "")
+OUTPUT_URL_SECRET = os.getenv("OUTPUT_URL_SECRET") or LOCAL_TOKEN
+OUTPUT_TTL_SECONDS = max(300, int(os.getenv("OUTPUT_TTL_SECONDS", "86400")))
 DEFAULT_CATEGORY = os.getenv("DEFAULT_CATEGORY", "tops")
 DEFAULT_GARMENT_PHOTO_TYPE = os.getenv("GARMENT_PHOTO_TYPE", "flat-lay")
 MAX_IMAGE_CHARS = int(os.getenv("MAX_IMAGE_CHARS", "7000000"))
 
 app = FastAPI(title="Digital Wardrobe Self-hosted Try-On", version="0.1.0")
-app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR), check_dir=False), name="outputs")
 
 _pipeline: Any | None = None
 _pipeline_error: str | None = None
@@ -52,10 +55,39 @@ class TryOnRequest(BaseModel):
 
 def check_token(authorization: str | None) -> None:
     if not LOCAL_TOKEN:
-        return
+        raise HTTPException(status_code=503, detail="TRYON_LOCAL_TOKEN is not configured")
     expected = "Bearer " + LOCAL_TOKEN
     if not authorization or not secrets.compare_digest(authorization, expected):
         raise HTTPException(status_code=401, detail="Invalid local try-on token")
+
+
+def output_signature(file_name: str, expires: int) -> str:
+    if not OUTPUT_URL_SECRET:
+        raise HTTPException(status_code=503, detail="OUTPUT_URL_SECRET is not configured")
+    payload = f"{file_name}:{expires}".encode("utf-8")
+    return hmac.new(OUTPUT_URL_SECRET.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+
+
+def verify_output_access(file_name: str, expires: int | None, signature: str | None) -> None:
+    if expires is None or not signature:
+        raise HTTPException(status_code=401, detail="Signed output URL required")
+    if expires < int(time.time()):
+        raise HTTPException(status_code=410, detail="Output URL expired")
+    expected = output_signature(file_name, expires)
+    if not secrets.compare_digest(signature, expected):
+        raise HTTPException(status_code=403, detail="Invalid output URL signature")
+
+
+def cleanup_outputs() -> None:
+    cutoff = time.time() - OUTPUT_TTL_SECONDS
+    try:
+        for path in OUTPUT_DIR.iterdir():
+            if path.is_file() and path.suffix.lower() == ".png" and path.stat().st_mtime < cutoff:
+                path.unlink()
+    except FileNotFoundError:
+        return
+    except OSError:
+        return
 
 
 def decode_image(value: str, field_name: str) -> Image.Image:
@@ -136,6 +168,8 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "ready": _pipeline is not None,
+        "auth_configured": bool(LOCAL_TOKEN),
+        "output_signing_configured": bool(OUTPUT_URL_SECRET),
         "weights_dir": str(WEIGHTS_DIR),
         "pipeline_error": _pipeline_error,
     }
@@ -147,18 +181,27 @@ async def tryon(request: TryOnRequest, authorization: str | None = Header(defaul
     async with _inference_lock:
         image = await run_in_threadpool(infer_sync, request)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    cleanup_outputs()
     file_name = f"{uuid.uuid4().hex}.png"
     output_path = OUTPUT_DIR / file_name
     image.save(output_path, format="PNG")
+    expires = int(time.time()) + OUTPUT_TTL_SECONDS
+    signature = output_signature(file_name, expires)
     return {
         "id": file_name.removesuffix(".png"),
         "status": "completed",
-        "output": f"{PUBLIC_BASE_URL}/outputs/{file_name}",
+        "output": f"{PUBLIC_BASE_URL}/outputs/{file_name}?expires={expires}&signature={signature}",
+        "expires_at": expires,
     }
 
 
 @app.get("/outputs/{file_name}")
-def output_file(file_name: str):
+def output_file(
+    file_name: str,
+    expires: int | None = Query(default=None),
+    signature: str | None = Query(default=None),
+):
+    verify_output_access(file_name, expires, signature)
     path = (OUTPUT_DIR / file_name).resolve()
     if path.parent != OUTPUT_DIR.resolve() or not path.is_file():
         raise HTTPException(status_code=404, detail="Output not found")

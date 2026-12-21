@@ -180,7 +180,6 @@ nav button:hover,nav button.active{background:#fff9e8}
 .home-recent-arrow{color:#bda47a;font-size:20px}
 .home-location-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1e7c9}
 .home-location-row:last-child{border-bottom:0}
-.ho
 /* Refined wardrobe home */
 .home-greeting{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:17px 0 18px}
 .home-kicker{display:block;color:#a57935;font-size:9px;font-weight:700;letter-spacing:.17em;line-height:1.4}
@@ -214,7 +213,7 @@ nav button:hover,nav button.active{background:#fff9e8}
 .home-section-head h2{margin:7px 0 0;font:500 23px/1.1 Georgia,serif;letter-spacing:-.03em}
 .text-link{padding:4px 0;color:#a16d2c;background:transparent;border:0;font-size:11px;white-space:nowrap}
 .text-link span{margin-left:3px;font-size:15px}
-me-location-dot{width:8px;height:8px;flex:0 0 8px;background:#d8a84a;border-radius:50%;box-shadow:0 0 0 5px #fff3c9}
+.home-location-dot{width:8px;height:8px;flex:0 0 8px;background:#d8a84a;border-radius:50%;box-shadow:0 0 0 5px #fff3c9}
 .home-location-row span:nth-child(2){min-width:0;flex:1}
 .home-location-row b,.home-location-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-location-row b{font-size:11px}

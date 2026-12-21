@@ -7,7 +7,7 @@ This document is for the next Codex session or developer who continues the proje
 - GitHub: https://github.com/gugu-jin/digital--wardrobe
 - Main branch: main
 - Latest completed milestone: native Expo mobile prototype
-- Latest commit at the time of writing: 6dfa00b
+- Reference milestone commit: 6dfa00b
 
 Clone it with:
 
@@ -71,7 +71,7 @@ TRYON_LOCAL_URL=https://your-gpu-domain.example.com
 TRYON_LOCAL_TOKEN=the-same-token
 ~~~
 
-Keep the GPU service behind HTTPS and token authentication. Do not use localhost as TRYON_LOCAL_URL for a Vercel deployment.
+Keep the GPU service behind HTTPS and token authentication. Generated output URLs are signed and expire automatically. Do not use localhost as TRYON_LOCAL_URL for a Vercel deployment.
 
 ## Native mobile app
 

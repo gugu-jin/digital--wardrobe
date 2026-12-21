@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  Alert,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -105,13 +106,15 @@ function Art({ item, large = false }: { item?: WardrobeItem; large?: boolean }) 
 }
 
 function Home({ navigate }: { navigate: (screen: Screen) => void }) {
+  const today = new Date();
+  const weekday = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][today.getDay()];
   const total = ITEMS.reduce((sum, item) => sum + item.price, 0);
   const worn = ITEMS.reduce((sum, item) => sum + item.wear, 0);
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
       <View style={styles.greeting}>
         <View>
-          <Text style={styles.eyebrow}>MONDAY · DECEMBER 21</Text>
+          <Text style={styles.eyebrow}>{weekday} · {today.getMonth() + 1}.{today.getDate()}</Text>
           <Text style={styles.greetingTitle}>早上好，Yuki <Text style={styles.star}>✦</Text></Text>
           <Text style={styles.mutedText}>今天也穿得像你自己。</Text>
         </View>
@@ -171,15 +174,15 @@ function Home({ navigate }: { navigate: (screen: Screen) => void }) {
 function Closet({ navigate }: { navigate: (screen: Screen) => void }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("全部");
-  const categories = ["全部", "上衣", "裤装", "外套", "裙装", "配饰"];
-  const filtered = useMemo(() => ITEMS.filter((item) => (category === "全部" || item.category === category) && (item.name + item.brand + item.color).includes(query)), [category, query]);
+  const categories = ["全部", "上衣", "裤装", "外套", "裙装", "鞋子", "包包", "配饰"];
+  const filtered = useMemo(() => ITEMS.filter((item) => (category === "全部" || item.category === category) && (item.name + item.brand + item.color + item.location).includes(query)), [category, query]);
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
       <View style={styles.pageHeader}><Text style={styles.eyebrow}>MY CLOSET</Text><Text style={styles.pageTitle}>我的衣橱</Text><Text style={styles.mutedText}>每一件衣服都有来处，也应该有清楚的位置。</Text></View>
       <TextInput value={query} onChangeText={setQuery} placeholder="搜索单品、品牌或颜色" placeholderTextColor={COLORS.muted} style={styles.searchInput} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>{categories.map((item) => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.chip, category === item && styles.chipActive]}><Text style={[styles.chipText, category === item && styles.chipTextActive]}>{item}</Text></Pressable>)}</ScrollView>
       <View style={styles.closetHeader}><Text style={styles.sectionTitle}>{filtered.length} 件单品</Text><Button secondary onPress={() => navigate("tryon")}>去试穿</Button></View>
-      <View style={styles.grid}>{filtered.map((item) => <Pressable key={item.id} style={styles.itemCard} onPress={() => navigate("tryon")}><View style={styles.itemVisual}><Art item={item} large /><Text style={styles.itemBadge}>{item.category}</Text></View><Text style={styles.itemName}>{item.name}</Text><Text style={styles.itemMeta}>{item.color} · {item.brand}</Text><View style={styles.itemFoot}><Text style={styles.itemWear}>穿过 {item.wear} 次</Text><Text style={styles.itemPrice}>{money(item.price)}</Text></View></Pressable>)}</View>
+      <View style={styles.grid}>{filtered.map((item) => <Pressable key={item.id} style={styles.itemCard} onPress={() => navigate("tryon")}><View style={styles.itemVisual}><Art item={item} large /><Text style={styles.itemBadge}>{item.category}</Text></View><Text style={styles.itemName}>{item.name}</Text><Text style={styles.itemMeta}>{item.color} · {item.brand}</Text><Text style={styles.itemLocation} numberOfLines={1}>⌂ {item.location}</Text><View style={styles.itemFoot}><Text style={styles.itemWear}>穿过 {item.wear} 次</Text><Text style={styles.itemPrice}>{money(item.price)}</Text></View></Pressable>)}</View>
     </ScrollView>
   );
 }
@@ -189,9 +192,9 @@ function TryOn() {
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
       <View style={styles.pageHeader}><Text style={styles.eyebrow}>TRY-ON LAB</Text><Text style={styles.pageTitle}>试穿实验室</Text><Text style={styles.mutedText}>把自己放进衣服里，先确认感觉，再决定要不要购买。</Text></View>
       <View style={styles.tryStage}><View style={styles.stageTop}><Text style={styles.stageTitle}>我的模特</Text><Text style={styles.stagePill}>视觉参考</Text></View><View style={styles.tryFigure}><View style={styles.figureHead} /><View style={styles.figureBody} /><View style={styles.tryGarment} /><View style={styles.figureLegLeft} /><View style={styles.figureLegRight} /></View><Text style={styles.stageCaption}>上传全身照后，结果会更贴近你</Text></View>
-      <View style={styles.stepCard}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>1</Text></View><View style={styles.stepCopy}><Text style={styles.stepTitle}>上传你的照片</Text><Text style={styles.stepHint}>建议使用正面全身照</Text></View><Text style={styles.stepAction}>上传</Text></View>
-      <View style={styles.stepCard}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>2</Text></View><View style={styles.stepCopy}><Text style={styles.stepTitle}>选择一件衣服</Text><Text style={styles.stepHint}>从衣橱或商品截图中选择</Text></View><Text style={styles.stepAction}>选择</Text></View>
-      <Button full>生成试穿结果  →</Button>
+      <Pressable style={styles.stepCard} accessibilityRole="button" onPress={() => Alert.alert("照片选择暂未接入", "当前版本先展示试穿流程，下一阶段会接入手机相册和相机。")}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>1</Text></View><View style={styles.stepCopy}><Text style={styles.stepTitle}>上传你的照片</Text><Text style={styles.stepHint}>建议使用正面全身照</Text></View><Text style={styles.stepAction}>上传</Text></Pressable>
+      <Pressable style={styles.stepCard} accessibilityRole="button" onPress={() => Alert.alert("衣物选择暂未接入", "当前版本先展示试穿流程，下一阶段会接入衣橱选择和商品图片导入。")}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>2</Text></View><View style={styles.stepCopy}><Text style={styles.stepTitle}>选择一件衣服</Text><Text style={styles.stepHint}>从衣橱或商品截图中选择</Text></View><Text style={styles.stepAction}>选择</Text></Pressable>
+      <Button full onPress={() => Alert.alert("AI 试穿暂未接入", "当前页面使用本地视觉预览。连接 GPU 服务后才能生成真实结果。")}>生成试穿结果  →</Button>
       <Text style={styles.disclaimer}>真实 AI 试穿需要配置模型服务。当前页面使用本地视觉预览。</Text>
     </ScrollView>
   );
@@ -201,8 +204,8 @@ function Orders({ navigate }: { navigate: (screen: Screen) => void }) {
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
       <View style={styles.pageHeader}><Text style={styles.eyebrow}>PURCHASE LEDGER</Text><Text style={styles.pageTitle}>订单导入</Text><Text style={styles.mutedText}>把买过的衣服找回来，商品信息会自动补充到衣橱。</Text></View>
-      <View style={styles.connector}><Text style={styles.eyebrow}>PLATFORM CONNECTOR</Text><Text style={styles.connectorTitle}>连接你的购物记录</Text><Text style={styles.connectorText}>授权后，订单会先进入待确认列表，再由你选择哪些商品加入衣橱。</Text><Button>连接淘宝账号</Button></View>
-      <SectionTitle eyebrow="WAITING FOR REVIEW" title="待确认订单" action="导入模拟订单" />
+      <View style={styles.connector}><Text style={styles.eyebrow}>PLATFORM CONNECTOR</Text><Text style={styles.connectorTitle}>连接你的购物记录</Text><Text style={styles.connectorText}>授权后，订单会先进入待确认列表，再由你选择哪些商品加入衣橱。</Text><Button onPress={() => Alert.alert("淘宝授权暂未接入", "当前版本仅展示订单导入流程，不会读取你的真实订单。")}>连接淘宝账号</Button></View>
+      <SectionTitle eyebrow="WAITING FOR REVIEW" title="待确认订单" action="导入模拟订单" onAction={() => Alert.alert("模拟订单", "原生端暂时使用示例订单。")} />
       {ORDERS.map((order) => <View style={styles.orderRow} key={order.title}><View style={styles.orderArt}><Text style={styles.orderGlyph}>{order.glyph}</Text></View><View style={styles.orderInfo}><Text style={styles.itemName}>{order.title}</Text><Text style={styles.itemMeta}>{order.shop}</Text><Text style={styles.itemMeta}>{order.meta}</Text></View><Text style={styles.itemPrice}>{money(order.price)}</Text></View>)}
       <Button secondary full onPress={() => navigate("closet")}>确认后查看衣橱</Button>
     </ScrollView>
@@ -210,17 +213,16 @@ function Orders({ navigate }: { navigate: (screen: Screen) => void }) {
 }
 
 function Locations() {
-  const groups = [
-    ["衣柜A · 左侧", "上衣", "2 件"],
-    ["衣柜A · 下层", "裤装", "1 件"],
-    ["玄关 · 鞋柜上层", "鞋子", "2 件"],
-    ["卧室 · 饰品盒", "配饰", "3 件"],
-  ];
+  const locations = Array.from(new Set(ITEMS.map((item) => item.location))).map((location) => {
+    const matchingItems = ITEMS.filter((item) => item.location === location);
+    const categories = Array.from(new Set(matchingItems.map((item) => item.category))).join("、");
+    return { title: location, category: categories, count: matchingItems.length };
+  });
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
       <View style={styles.pageHeader}><Text style={styles.eyebrow}>REAL WORLD MAP</Text><Text style={styles.pageTitle}>收纳位置</Text><Text style={styles.mutedText}>知道每一件物品在哪里，衣服才会真正被穿起来。</Text></View>
-      <View style={styles.locationHero}><Text style={styles.locationHeroNumber}>5</Text><Text style={styles.locationHeroTitle}>个收纳位置</Text><Text style={styles.locationHeroText}>所有衣物都已经有自己的位置</Text></View>
-      {groups.map(([title, category, count]) => <View style={styles.locationCard} key={title}><View style={styles.locationIcon}><Text>⌂</Text></View><View style={styles.locationInfo}><Text style={styles.itemName}>{title}</Text><Text style={styles.itemMeta}>{category} · {count}</Text></View><Text style={styles.rowArrow}>›</Text></View>)}
+      <View style={styles.locationHero}><Text style={styles.locationHeroNumber}>{locations.length}</Text><Text style={styles.locationHeroTitle}>个收纳位置</Text><Text style={styles.locationHeroText}>{locations.length ? "所有衣物都已经有自己的位置" : "先为衣物添加一个收纳位置"}</Text></View>
+      {locations.map(({ title, category, count }) => <View style={styles.locationCard} key={title}><View style={styles.locationIcon}><Text>⌂</Text></View><View style={styles.locationInfo}><Text style={styles.itemName}>{title}</Text><Text style={styles.itemMeta}>{category} · {count} 件</Text></View><Text style={styles.rowArrow}>›</Text></View>)}
     </ScrollView>
   );
 }
@@ -237,7 +239,7 @@ function Profile({ navigate }: { navigate: (screen: Screen) => void }) {
 }
 
 function BottomTabs({ screen, navigate }: { screen: Screen; navigate: (screen: Screen) => void }) {
-  return <View style={styles.tabs}>{NAV_ITEMS.map((item) => <Pressable key={item.key} onPress={() => navigate(item.key)} style={styles.tab}><Text style={[styles.tabIcon, screen === item.key && styles.tabIconActive]}>{item.icon}</Text><Text style={[styles.tabLabel, screen === item.key && styles.tabLabelActive]}>{item.label}</Text></Pressable>)}</View>;
+  return <View style={styles.tabs}>{NAV_ITEMS.map((item) => <Pressable key={item.key} onPress={() => navigate(item.key)} style={[styles.tab, screen === item.key && styles.tabActive]}><Text style={[styles.tabIcon, screen === item.key && styles.tabIconActive]}>{item.icon}</Text><Text style={[styles.tabLabel, screen === item.key && styles.tabLabelActive]}>{item.label}</Text></Pressable>)}</View>;
 }
 
 export default function App() {
@@ -262,7 +264,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.cream },
   app: { flex: 1, backgroundColor: COLORS.cream },
-  scrollContent: { padding: 20, paddingBottom: 120 },
+  scrollContent: { padding: 16, paddingBottom: 120 },
   greeting: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 },
   greetingTitle: { color: COLORS.ink, fontSize: 27, fontWeight: "700", letterSpacing: -0.7, marginTop: 7 },
   star: { color: COLORS.terracotta },
@@ -334,6 +336,7 @@ const styles = StyleSheet.create({
   itemBadge: { position: "absolute", top: 10, left: 10, paddingHorizontal: 7, paddingVertical: 4, color: COLORS.terracotta, backgroundColor: "rgba(255,253,244,.85)", borderRadius: 99, fontSize: 8 },
   itemName: { color: COLORS.ink, fontSize: 11, fontWeight: "700" },
   itemMeta: { color: COLORS.muted, fontSize: 9, marginTop: 4 },
+  itemLocation: { color: COLORS.muted, fontSize: 8, marginTop: 5 },
   itemFoot: { flexDirection: "row", justifyContent: "space-between", marginTop: 9 },
   itemWear: { color: COLORS.sage, fontSize: 9 },
   itemPrice: { color: COLORS.terracotta, fontSize: 11, fontWeight: "700" },
@@ -376,8 +379,9 @@ const styles = StyleSheet.create({
   privacyNote: { padding: 16, borderRadius: 17, backgroundColor: COLORS.greenSoft },
   privacyTitle: { color: COLORS.sage, fontSize: 12, fontWeight: "700" },
   privacyText: { color: "#6D7D69", fontSize: 10, lineHeight: 16, marginTop: 5 },
-  tabs: { flexDirection: "row", height: 74, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8, backgroundColor: "rgba(255,253,245,.97)", borderTopWidth: 1, borderTopColor: COLORS.line },
+  tabs: { flexDirection: "row", height: 80, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8, backgroundColor: "rgba(255,253,245,.97)", borderTopWidth: 1, borderTopColor: COLORS.line },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 14 },
+  tabActive: { backgroundColor: COLORS.butterSoft },
   tabIcon: { color: "#AE9B7A", fontSize: 19 },
   tabIconActive: { color: COLORS.terracotta },
   tabLabel: { color: "#AE9B7A", fontSize: 9, marginTop: 3 },

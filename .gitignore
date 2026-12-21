@@ -13,3 +13,5 @@ uploads/
 private-data/selfhost/weights/ 
 selfhost/outputs/ 
 selfhost/huggingface-cache/
+__pycache__/
+*.pyc

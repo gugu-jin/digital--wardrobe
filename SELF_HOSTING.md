@@ -21,7 +21,7 @@ TRYON_LOCAL_URL=https://your-gpu-host.example.com
 TRYON_LOCAL_TOKEN=your-random-token
 ~~~
 
-The GPU service uses the matching TRYON_LOCAL_TOKEN value. See selfhost/README.md for direct and Docker setup.
+The GPU service uses the matching TRYON_LOCAL_TOKEN value. It returns signed output URLs that expire automatically. See selfhost/README.md for direct and Docker setup.
 
 ## Current limitation
 

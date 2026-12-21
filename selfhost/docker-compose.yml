@@ -9,7 +9,9 @@ services:
       WEIGHTS_DIR: /app/weights
       OUTPUT_DIR: /app/outputs
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
-      TRYON_LOCAL_TOKEN: ${TRYON_LOCAL_TOKEN:-change-this-token}
+      TRYON_LOCAL_TOKEN: ${TRYON_LOCAL_TOKEN:?Set TRYON_LOCAL_TOKEN in selfhost/.env}
+      OUTPUT_URL_SECRET: ${OUTPUT_URL_SECRET:-}
+      OUTPUT_TTL_SECONDS: ${OUTPUT_TTL_SECONDS:-86400}
       DEFAULT_CATEGORY: ${DEFAULT_CATEGORY:-tops}
       GARMENT_PHOTO_TYPE: ${GARMENT_PHOTO_TYPE:-flat-lay}
       HF_HOME: /app/.cache/huggingface
@@ -18,4 +20,9 @@ services:
       - ./outputs:/app/outputs
       - ./huggingface-cache:/app/.cache/huggingface
     gpus: all
+    healthcheck:
+      test: ["CMD", "python3.10", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: unless-stopped
