@@ -57,3 +57,22 @@ python -m http.server 4173
 ## 许可证
 
 项目暂采用 MIT License。
+## 真实 AI 试穿
+
+在线版本通过 Vercel Function 调用 FASHN Virtual Try-On v1.6。浏览器只会把压缩后的图片传到同源 API，FASHN 密钥保存在 Vercel 环境变量中，不会写入前端代码。
+
+部署前在 Vercel 项目中添加：
+
+`FASHN_API_KEY`
+
+当前页面要求上传一张正面全身照和一张衣物图片，然后点击“生成试穿与搭配建议”。结果会在试穿面板中显示。生成图片属于视觉参考，实际尺码和面料垂坠仍需以实物为准。
+
+## Vercel 部署
+
+1. 在 Vercel 选择 New Project
+2. 导入 `gugu-jin/digital--wardrobe`
+3. 保持根目录和默认静态配置
+4. 在 Environment Variables 中添加 `FASHN_API_KEY`
+5. 点击 Deploy
+
+之后每次推送到 `main` 都会自动生成新的生产部署。
