@@ -1,0 +1,11 @@
+{
+  "name": "Wardrobe Lab",
+  "short_name": "Wardrobe",
+  "description": "Your everyday stylist and digital wardrobe.",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff8dc",
+  "theme_color": "#fff8dc",
+  "orientation": "portrait"
+}
